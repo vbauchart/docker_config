@@ -88,16 +88,23 @@ services:
       - database
     volumes:
       - /home/vincent/docker/nextcloud:/data/
+      - /srv/docker_config/nextcloud/custom.config.php:/data/config/custom.config.php:ro
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     labels:
       - "traefik.http.routers.nextcloud.rule=Host(`cloud.${HOST_URL}`)"
       - "traefik.http.routers.nextcloud.entrypoints=https"
       - "traefik.http.routers.nextcloud.tls=true"
       - "traefik.http.routers.nextcloud.tls.certresolver=default"
       - "traefik.http.routers.nextcloud.middlewares=nextcloud-header,nextcloud-dav"
-      - "traefik.http.middlewares.nextcloud-header.headers.customResponseHeaders.X-Robots-Tag=noindex,nofollow,noarchive"
+      - "traefik.http.middlewares.nextcloud-header.headers.customResponseHeaders.X-Robots-Tag=noindex, nofollow"
       - "traefik.http.middlewares.nextcloud-header.headers.customResponseHeaders.X-Frame-Options=SAMEORIGIN"
-      - "traefik.http.middlewares.nextcloud-header.headers.stsSeconds=15552000"
+      - "traefik.http.middlewares.nextcloud-header.headers.stsSeconds=31536000"
+      - "traefik.http.middlewares.nextcloud-header.headers.stsIncludeSubdomains=true"
+      - "traefik.http.middlewares.nextcloud-header.headers.stsPreload=true"
+      - "traefik.http.middlewares.nextcloud-header.headers.forceSTSHeader=true"
+      - "traefik.http.middlewares.nextcloud-header.headers.customResponseHeaders.Strict-Transport-Security=max-age=31536000; includeSubDomains; preload"
       - "traefik.http.middlewares.nextcloud-header.headers.frameDeny=false"
       - "traefik.http.middlewares.nextcloud-dav.replacepathregex.regex=^/.well-known/ca(l|rd)dav"
       - "traefik.http.middlewares.nextcloud-dav.replacepathregex.replacement=/remote.php/dav/"
@@ -251,22 +258,6 @@ services:
       - "traefik.enable=true"
     networks:
       - traefik
-        #  mailhog:
-        #    build: ./mailhog/MailHog
-        #    image: mailhog
-        #    environment:
-        #      MH_UI_WEB_PATH: "mailhog"
-        #    restart: always
-        #    labels:
-        #      - "traefik.backend=mailhog"
-        #      - "traefik.port=8025"
-        #      - "traefik.frontend.rule=PathPrefix:/mailhog"
-        #      - "traefik.enable=true"
-        #      - "traefik.frontend.auth.basic=admin:$$apr1$$OrF9bgTu$$VC9z4MV/aR3MPBceO55JP1"
-        #    networks:
-        #      - webgateway
-        #    ports:
-        #      - "127.0.0.1:25:1025"
   docker-proxy:
     image: tecnativa/docker-socket-proxy:latest
     container_name: docker-proxy
