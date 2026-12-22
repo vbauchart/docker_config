@@ -1,1 +1,1 @@
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAIcOiwrbiIwp/P0LzL2E2eNZ96kyOxX6EKwq4vYTeGS pi@domos
+restrict,port-forwarding,permitlisten="8123" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAIcOiwrbiIwp/P0LzL2E2eNZ96kyOxX6EKwq4vYTeGS pi@domos
