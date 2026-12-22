@@ -258,22 +258,6 @@ services:
       - "traefik.enable=true"
     networks:
       - traefik
-        #  mailhog:
-        #    build: ./mailhog/MailHog
-        #    image: mailhog
-        #    environment:
-        #      MH_UI_WEB_PATH: "mailhog"
-        #    restart: always
-        #    labels:
-        #      - "traefik.backend=mailhog"
-        #      - "traefik.port=8025"
-        #      - "traefik.frontend.rule=PathPrefix:/mailhog"
-        #      - "traefik.enable=true"
-        #      - "traefik.frontend.auth.basic=admin:$$apr1$$OrF9bgTu$$VC9z4MV/aR3MPBceO55JP1"
-        #    networks:
-        #      - webgateway
-        #    ports:
-        #      - "127.0.0.1:25:1025"
   docker-proxy:
     image: tecnativa/docker-socket-proxy:latest
     container_name: docker-proxy
