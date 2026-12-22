@@ -207,8 +207,6 @@ services:
     volumes:
       - /home/vincent/docker/hermes:/opt/data
       - ./hermes/config.yaml:/opt/data/config.yaml
-    ports:
-      - "127.0.0.1:8642:8642"
     networks:
       - mcp
   mcp-server-c411:
