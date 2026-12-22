@@ -149,16 +149,19 @@ services:
     volumes:
       - /home/vincent/downloads:/var/www/html:ro
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     labels:
       - "traefik.http.routers.downloads-http.rule=Host(`${HOST_URL}`) && PathPrefix(`/downloads-${DOWNLOADS_TOKEN}`)"
       - "traefik.http.routers.downloads-http.entrypoints=https"
       - "traefik.http.routers.downloads-http.tls=true"
       - "traefik.http.routers.downloads-http.tls.certresolver=default"
       - "traefik.http.services.download-http.loadbalancer.server.port=8080"
-      - "traefik.http.routers.downloads-http.middlewares=downloads-http-redirect-slash,downloads-http-stripprefix"
+      - "traefik.http.routers.downloads-http.middlewares=downloads-http-redirect-slash,downloads-http-stripprefix,downloads-headers"
       - "traefik.http.middlewares.downloads-http-stripprefix.stripprefix.prefixes=/downloads-${DOWNLOADS_TOKEN}"
       - "traefik.http.middlewares.downloads-http-redirect-slash.redirectregex.regex=^(https://${HOST_URL}/downloads-${DOWNLOADS_TOKEN})$$"
       - "traefik.http.middlewares.downloads-http-redirect-slash.redirectregex.replacement=$${1}/"
+      - "traefik.http.middlewares.downloads-headers.headers.customResponseHeaders.X-Robots-Tag=noindex,nofollow,noarchive"
       - "traefik.enable=true"
     networks:
       - traefik
