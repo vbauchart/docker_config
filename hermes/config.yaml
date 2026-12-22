@@ -1,6 +1,4 @@
 # Configuration Hermes Agent
 # Serveurs MCP (Model Context Protocol)
 
-mcp_servers:
-  c411:
-    url: "http://mcp-server-c411:8000/mcp"
+mcp_servers: {}

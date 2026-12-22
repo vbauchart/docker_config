@@ -69,6 +69,27 @@ services:
       - "traefik.http.routers.transmission.tls.certresolver=default"
       - "traefik.http.routers.transmission.middlewares=rate-limit,sec-headers"
       - "traefik.enable=true"
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    restart: unless-stopped
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: Europe/Paris
+    volumes:
+      - /home/vincent/docker/prowlarr:/config
+    networks:
+      - traefik
+      - mcp
+    labels:
+      - "traefik.http.services.prowlarr.loadbalancer.server.port=9696"
+      - "traefik.http.routers.prowlarr.rule=Host(`prowlarr.${HOST_URL}`)"
+      - "traefik.http.routers.prowlarr.entrypoints=https"
+      - "traefik.http.routers.prowlarr.tls=true"
+      - "traefik.http.routers.prowlarr.tls.certresolver=default"
+      - "traefik.http.routers.prowlarr.middlewares=sec-headers"
+      - "traefik.enable=true"
         #  syncthing:
         #    build: ./syncthing/docker
         #    image: syncthing:latest
@@ -195,22 +216,12 @@ services:
       - gateway
       - run
     restart: unless-stopped
-    depends_on:
-      - mcp-server-c411
     environment:
       HERMES_UID: 1000
       HERMES_GID: 1000
     volumes:
       - /home/vincent/docker/hermes:/opt/data
       - ./hermes/config.yaml:/opt/data/config.yaml
-    networks:
-      - mcp
-  mcp-server-c411:
-    build: ./mcp-server-c411
-    restart: unless-stopped
-    environment:
-      C411_USERNAME:
-      C411_PASSWORD:
     networks:
       - mcp
   grafana:
