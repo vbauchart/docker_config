@@ -1,0 +1,36 @@
+---
+# Utilisateur principal de la machine
+server_user: "vincent"
+server_user_group: "vincent"
+
+# Chemins principaux
+docker_config_dir: "/srv/docker_config"
+backup_dir: "/home/{{ server_user }}/backup"
+docker_data_dir: "/home/{{ server_user }}/docker"
+downloads_dir: "/home/{{ server_user }}/downloads"
+
+# Paquets système essentiels pour Debian vanilla
+common_packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gnupg
+  - lsb-release
+  - git
+  - htop
+  - iotop
+  - iftop
+  - net-tools
+  - moreutils   # Fournit 'ts' pour backup_full.sh
+  - restic      # Outil de sauvegarde
+  - tar
+  - gzip
+  - sudo
+  - ufw
+
+# Configuration Node Exporter
+node_exporter_listen_address: "172.17.0.1:9100"  # Écoute sur la passerelle Docker pour que Prometheus puisse le scraper
+
+# Sauvegardes
+backup_cron_hour: "3"
+backup_cron_minute: "30"

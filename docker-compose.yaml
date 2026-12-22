@@ -205,6 +205,8 @@ services:
       - "--storage.tsdb.path=/prometheus"
       - "--storage.tsdb.retention.time=4y"
         #- "--enable-feature=agent"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - /srv/docker_config/prometheus/:/etc/prometheus/
       - /home/vincent/docker/prometheus/:/prometheus/
@@ -217,19 +219,6 @@ services:
     image: registry.gitlab.com/hctrdev/fail2ban-prometheus-exporter
     volumes:
       - /var/run/fail2ban/:/var/run/fail2ban:ro
-    networks:
-      - prometheus
-  node_exporter:
-    image: quay.io/prometheus/node-exporter:latest
-    container_name: node_exporter
-    command:
-      - '--path.rootfs=/host'
-    #  - '--web.listen-address=localhost:9100'
-    #network_mode: host
-    pid: host
-    restart: unless-stopped
-    volumes:
-      - '/:/host:ro,rslave'
     networks:
       - prometheus
   influxdb:

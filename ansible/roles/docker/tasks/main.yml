@@ -1,0 +1,42 @@
+---
+- name: "Créer le répertoire pour le trousseau de clés APT"
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: '0755'
+
+- name: "Télécharger la clé GPG officielle du dépôt Docker"
+  ansible.builtin.get_url:
+    url: "https://download.docker.com/linux/debian/gpg"
+    dest: /etc/apt/keyrings/docker.asc
+    mode: '0644'
+    force: false
+
+- name: "Ajouter le dépôt officiel Docker APT"
+  ansible.builtin.apt_repository:
+    repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian {{ ansible_facts['distribution_release'] }} stable"
+    state: present
+    filename: docker
+
+- name: "Installer Docker CE et les plugins nécessaires"
+  ansible.builtin.apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    state: present
+    update_cache: true
+
+- name: "S'assurer que le service Docker est démarré et activé au démarrage"
+  ansible.builtin.systemd:
+    name: docker
+    state: started
+    enabled: true
+
+- name: "Ajouter l'utilisateur au groupe docker"
+  ansible.builtin.user:
+    name: "{{ server_user }}"
+    groups: docker
+    append: true

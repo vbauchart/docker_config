@@ -1,0 +1,24 @@
+---
+- name: "Installer prometheus-node-exporter natif"
+  ansible.builtin.apt:
+    name: prometheus-node-exporter
+    state: present
+
+- name: "Configurer l'adresse d'écoute de prometheus-node-exporter"
+  ansible.builtin.copy:
+    dest: /etc/default/prometheus-node-exporter
+    content: |
+      # Fichier généré par Ansible
+      # Écoute sur la passerelle Docker (172.17.0.1:9100) pour être accessible par Prometheus
+      # sans être exposé sur l'interface réseau publique.
+      ARGS="--web.listen-address={{ node_exporter_listen_address }}"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: "Redémarrer node_exporter"
+
+- name: "S'assurer que le service prometheus-node-exporter est démarré et activé"
+  ansible.builtin.systemd:
+    name: prometheus-node-exporter
+    state: started
+    enabled: true
