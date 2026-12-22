@@ -86,16 +86,6 @@ services:
     networks:
       - traefik
       - database
-    environment:
-      HOST_URL:
-      POSTGRES_PASSWORD:
-      NEXTCLOUD_MAIL_SMTPNAME:
-      NEXTCLOUD_MAIL_SMTPPASSWORD:
-      NEXTCLOUD_DB_HOST:
-      NEXTCLOUD_DB_NAME:
-      NEXTCLOUD_DB_USER:
-      NEXTCLOUD_DB_PASSWORD:
-      NEXTCLOUD_REDIS_HOST:
     volumes:
       - /home/vincent/docker/nextcloud:/data/
       - /srv/docker_config/nextcloud/custom.config.php:/data/config/custom.config.php:ro
