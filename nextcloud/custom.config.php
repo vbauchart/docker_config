@@ -39,6 +39,5 @@ $CONFIG = array (
   'twofactor_enforced_excluded_groups' => array (),
   'default_phone_region'              => 'FR',
   'maintenance_window_start'          => 1, // Exécute les tâches lourdes entre 01h et 05h UTC
-  'log_type'                          => 'errorlog',
   'loglevel'                          => 2, // WARN (niveau recommandé en production)
 );
