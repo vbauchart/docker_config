@@ -193,6 +193,19 @@ services:
       - 2222:2222
     networks:
       - traefik
+  hermes:
+    image: nousresearch/hermes-agent:latest
+    command:
+      - gateway
+      - run
+    restart: unless-stopped
+    environment:
+      HERMES_UID: 1000
+      HERMES_GID: 1000
+    volumes:
+      - /home/vincent/docker/hermes:/opt/data
+    ports:
+      - "127.0.0.1:8642:8642"
   grafana:
     image: grafana/grafana:latest
     volumes:
