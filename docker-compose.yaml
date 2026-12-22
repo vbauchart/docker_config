@@ -206,6 +206,16 @@ services:
       - /home/vincent/docker/hermes:/opt/data
     ports:
       - "127.0.0.1:8642:8642"
+    networks:
+      - mcp
+  mcp-server-c411:
+    build: ./mcp-server-c411
+    restart: unless-stopped
+    environment:
+      C411_USERNAME:
+      C411_PASSWORD:
+    networks:
+      - mcp
   grafana:
     image: grafana/grafana:latest
     volumes:
@@ -350,3 +360,5 @@ networks:
   traefik-socket:
     driver: bridge
     internal: true
+  mcp:
+    driver: bridge
