@@ -199,11 +199,14 @@ services:
       - gateway
       - run
     restart: unless-stopped
+    depends_on:
+      - mcp-server-c411
     environment:
       HERMES_UID: 1000
       HERMES_GID: 1000
     volumes:
       - /home/vincent/docker/hermes:/opt/data
+      - ./hermes/config.yaml:/opt/data/config.yaml
     ports:
       - "127.0.0.1:8642:8642"
     networks:
