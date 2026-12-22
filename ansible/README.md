@@ -12,8 +12,7 @@ Ce répertoire Ansible permet de provisionner et configurer l'ensemble des compo
    - Sécurisation des permissions sur le répertoire de sauvegardes (`0700`).
 
 2. **`docker`** :
-   - Ajout du dépôt officiel Docker CE pour Debian (clé GPG officielle).
-   - Installation de Docker CE, `containerd`, `docker-compose-plugin` (v2 natif).
+   - Installation des paquets Docker officiels natifs Debian (`docker.io`, `docker-cli`, `docker-compose`, `docker-buildx-plugin`).
    - Démarrage du démon Docker et ajout de l'utilisateur au groupe `docker`.
 
 3. **`node_exporter`** :
@@ -61,17 +60,3 @@ Pour simuler l'exécution sans appliquer aucune modification sur la machine et p
 ansible-playbook site.yml --check --diff
 ```
 *(L'option `--check` simule les tâches, et `--diff` affiche précisément les lignes de configuration modifiées).*
-
----
-
-## 🔄 Conséquence sur `docker-compose.yaml`
-
-Une fois ce playbook exécuté :
-1. Le service `node_exporter` dans `docker-compose.yaml` peut être supprimé.
-2. Dans `prometheus/prometheus.yml`, la cible `node_exporter:9100` est remplacée par :
-   ```yaml
-   - job_name: kimsufi
-     static_configs:
-       - targets: ['172.17.0.1:9100']
-   ```
-   *(172.17.0.1 étant l'IP de la passerelle de l'hôte vue depuis les conteneurs Docker).*
