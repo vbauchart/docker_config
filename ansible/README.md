@@ -30,25 +30,16 @@ Ce répertoire Ansible permet de provisionner et configurer l'ensemble des compo
 
 ---
 
-## 🚀 Utilisation
+## 🚀 Utilisation (Directement sur le serveur)
 
-### Option A : Depuis votre poste de développement (recommandé)
-
-1. Vérifiez que votre clé SSH est configurée dans votre `~/.ssh/config` ou `inventory.ini` pour joindre le serveur.
-2. Ajustez si besoin les variables dans `group_vars/all.yml` et le nom d'hôte dans `inventory.ini`.
-3. Lancez le playbook :
-   ```bash
-   ansible-playbook site.yml
-   ```
-   *(ou avec demande de mot de passe sudo : `ansible-playbook site.yml --ask-become-pass`)*
-
-### Option B : Directement en local sur le serveur
+L'inventaire `inventory.ini` est configuré par défaut pour une exécution locale directe (`localhost` avec `ansible_connection=local`).
 
 Puisque `ansible-community` (v12) est installé sur le serveur :
 ```bash
 cd /srv/docker_config/ansible
-ansible-playbook -i localhost, -c local site.yml
+ansible-playbook site.yml
 ```
+*(ou si votre utilisateur nécessite la saisie du mot de passe `sudo` : `ansible-playbook site.yml --ask-become-pass`)*
 
 ### Exécuter un rôle spécifique (Tags)
 
@@ -56,9 +47,20 @@ ansible-playbook -i localhost, -c local site.yml
 # Uniquement installer et configurer node_exporter natif :
 ansible-playbook site.yml --tags node_exporter
 
-# Uniquement Docker :
+# Uniquement le rôle Docker :
 ansible-playbook site.yml --tags docker
+
+# Uniquement les sauvegardes Restic :
+ansible-playbook site.yml --tags backup
 ```
+
+### Mode simulation (Dry-run)
+
+Pour simuler l'exécution sans appliquer aucune modification sur la machine et prévisualiser le diff :
+```bash
+ansible-playbook site.yml --check --diff
+```
+*(L'option `--check` simule les tâches, et `--diff` affiche précisément les lignes de configuration modifiées).*
 
 ---
 
