@@ -7,6 +7,12 @@ services:
       SIGNUPS_ALLOWED: "false"
       DOMAIN: "https://vault.${HOST_URL}"
       WEBSOCKET_ENABLED: "true"
+      SMTP_HOST:
+      SMTP_PORT: 587
+      SMTP_SECURITY: starttls
+      SMTP_FROM:
+      SMTP_USERNAME:
+      SMTP_PASSWORD:
     volumes:
       - /home/vincent/docker/vaultwarden/:/data
     labels:
@@ -16,6 +22,7 @@ services:
       - "traefik.http.routers.vaultwarden.tls=true"
       - "traefik.http.routers.vaultwarden.tls.certresolver=default"
       - "traefik.http.services.vaultwarden.loadbalancer.server.port=80"
+      - "traefik.docker.network=docker_config_traefik"
       - "traefik.enable=true"
     restart: unless-stopped
     networks:
@@ -112,13 +119,14 @@ services:
     labels:
       - "traefik.enable=false"
   jellyfin:
-    image: jellyfin/jellyfin
+    image: jellyfin/jellyfin:latest
     volumes:
       - /home/vincent/downloads:/media:ro
       - /srv/volumes/jellyfin/cache:/cache
       - /srv/volumes/jellyfin/config:/config
       - /var/log/jellyfin:/var/log/jellyfin
     environment:
+      JELLYFIN_PublishedServerUrl: https://media.${HOST_URL}
       JELLYFIN_LOG_DIR: /var/log/jellyfin/
     restart: unless-stopped
     labels:
