@@ -25,19 +25,14 @@ $CONFIG = array (
   ),
 
   // ----------------------------------------------------------------------
-  // 3. Stockage & Répertoires
-  // ----------------------------------------------------------------------
-  'datadirectory' => '/data',
-
-  // ----------------------------------------------------------------------
-  // 4. Paramètres de messagerie (les identifiants restent dans config.php)
+  // 3. Paramètres de messagerie (les identifiants restent dans config.php)
   // ----------------------------------------------------------------------
   'mail_smtpsecure'   => 'ssl',
   'mail_sendmailmode' => 'smtp',
   'mail_smtpauth'     => 1,
 
   // ----------------------------------------------------------------------
-  // 5. Sécurité & Paramètres système
+  // 4. Sécurité & Paramètres système
   // ----------------------------------------------------------------------
   'twofactor_enforced'                 => 'true',
   'twofactor_enforced_groups'          => array (0 => 'admin'),
