@@ -69,6 +69,27 @@ services:
       - "traefik.http.routers.transmission.tls.certresolver=default"
       - "traefik.http.routers.transmission.middlewares=rate-limit,sec-headers"
       - "traefik.enable=true"
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    restart: unless-stopped
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: Europe/Paris
+    volumes:
+      - /home/vincent/docker/prowlarr:/config
+    networks:
+      - traefik
+      - mcp
+    labels:
+      - "traefik.http.services.prowlarr.loadbalancer.server.port=9696"
+      - "traefik.http.routers.prowlarr.rule=Host(`prowlarr.${HOST_URL}`)"
+      - "traefik.http.routers.prowlarr.entrypoints=https"
+      - "traefik.http.routers.prowlarr.tls=true"
+      - "traefik.http.routers.prowlarr.tls.certresolver=default"
+      - "traefik.http.routers.prowlarr.middlewares=sec-headers"
+      - "traefik.enable=true"
         #  syncthing:
         #    build: ./syncthing/docker
         #    image: syncthing:latest
@@ -144,11 +165,7 @@ services:
       - "traefik.http.routers.jellyfin.entrypoints=https"
       - "traefik.http.routers.jellyfin.tls=true"
       - "traefik.http.routers.jellyfin.tls.certresolver=default"
-      - "traefik.http.routers.jellyfin.middlewares=metric-error,sec-headers"
-        #- "traefik.http.routers.jelllyfin-metrics.rule=Path(`/metrics`)"
-        #- "traefik.http.routers.jelllyfin-metrics.middlewares=metric-error"
-      - "traefik.http.middlewares.metric-error.replacepathregex.regex=^/metrics.*"
-      - "traefik.http.middlewares.metric-error.replacepathregex.replacement=/404.html"
+      - "traefik.http.routers.jellyfin.middlewares=sec-headers"
       - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
       - "traefik.enable=true"
     networks:
@@ -193,6 +210,19 @@ services:
       - 2222:2222
     networks:
       - traefik
+  hermes:
+    image: nousresearch/hermes-agent:latest
+    command:
+      - gateway
+      - run
+    restart: unless-stopped
+    environment:
+      HERMES_UID: 1000
+      HERMES_GID: 1000
+    volumes:
+      - /home/vincent/docker/hermes:/opt/data
+    networks:
+      - mcp
   grafana:
     image: grafana/grafana:latest
     volumes:
@@ -337,3 +367,5 @@ networks:
   traefik-socket:
     driver: bridge
     internal: true
+  mcp:
+    driver: bridge
