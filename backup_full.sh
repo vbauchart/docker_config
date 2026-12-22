@@ -1,4 +1,4 @@
-#!/bin/bash -xe
+#!/bin/bash -e
 
 exec >  >(ts|tee -ia /var/log/backup.log)
 exec 2> >(ts|tee -ia /var/log/backup.log >&2)
