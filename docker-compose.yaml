@@ -86,9 +86,15 @@ services:
     networks:
       - traefik
       - database
+    environment:
+      NEXTCLOUD_MAIL_SMTPNAME:
+      NEXTCLOUD_MAIL_SMTPPASSWORD:
     volumes:
       - /home/vincent/docker/nextcloud:/data/
+      - /srv/docker_config/nextcloud/custom.config.php:/data/config/custom.config.php:ro
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     labels:
       - "traefik.http.routers.nextcloud.rule=Host(`cloud.${HOST_URL}`)"
       - "traefik.http.routers.nextcloud.entrypoints=https"
