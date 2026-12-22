@@ -22,4 +22,4 @@ COPY --from=builder /app/build ./build
 
 EXPOSE 8000
 
-CMD ["supergateway", "--port", "8000", "--healthEndpoint", "/healthz", "--stdio", "node build/index.js"]
+CMD ["supergateway", "--port", "8000", "--outputTransport", "streamableHttp", "--streamableHttpPath", "/mcp", "--healthEndpoint", "/healthz", "--stdio", "node build/index.js"]

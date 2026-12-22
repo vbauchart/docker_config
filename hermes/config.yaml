@@ -3,4 +3,4 @@
 
 mcp_servers:
   c411:
-    url: "http://mcp-server-c411:8000/sse"
+    url: "http://mcp-server-c411:8000/mcp"
