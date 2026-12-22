@@ -221,7 +221,6 @@ services:
       HERMES_GID: 1000
     volumes:
       - /home/vincent/docker/hermes:/opt/data
-      - ./hermes/config.yaml:/opt/data/config.yaml
     networks:
       - mcp
   grafana:
