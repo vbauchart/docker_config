@@ -1,0 +1,26 @@
+---
+- name: "S'assurer que restic et les outils de compression sont installés"
+  ansible.builtin.apt:
+    name:
+      - restic
+      - moreutils
+      - gzip
+      - tar
+    state: present
+
+- name: "Vérifier la présence du script de sauvegarde"
+  ansible.builtin.file:
+    path: "{{ docker_config_dir }}/backup_full.sh"
+    owner: "{{ server_user }}"
+    group: "{{ server_user_group }}"
+    mode: '0750'
+  ignore_errors: true
+
+- name: "Configurer la tâche cron quotidienne pour les sauvegardes"
+  ansible.builtin.cron:
+    name: "Sauvegarde complète quotidienne Restic & BDD"
+    user: "{{ server_user }}"
+    hour: "{{ backup_cron_hour }}"
+    minute: "{{ backup_cron_minute }}"
+    job: "{{ docker_config_dir }}/backup_full.sh > /dev/null 2>&1"
+    state: present

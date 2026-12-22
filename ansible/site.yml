@@ -1,0 +1,15 @@
+---
+- name: "Provisioning et durcissement de l'hôte Debian"
+  hosts: all
+  become: true
+  roles:
+    - role: common
+      tags: [common, base]
+    - role: docker
+      tags: [docker]
+    - role: fail2ban
+      tags: [fail2ban, security]
+    - role: node_exporter
+      tags: [node_exporter, monitoring]
+    - role: backup
+      tags: [backup]

@@ -1,0 +1,39 @@
+---
+- name: "Mettre à jour le cache APT"
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: "Installer les paquets de base essentiels"
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+
+- name: "Créer l'arborescence des répertoires pour les données Docker et configurations"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ server_user }}"
+    group: "{{ server_user_group }}"
+    mode: '0750'
+  loop:
+    - "{{ docker_config_dir }}"
+    - "{{ docker_data_dir }}"
+    - "{{ downloads_dir }}"
+    - "{{ docker_data_dir }}/vaultwarden"
+    - "{{ docker_data_dir }}/gotify"
+    - "{{ docker_data_dir }}/nextcloud"
+    - "{{ docker_data_dir }}/postgres17"
+    - "{{ docker_data_dir }}/grafana"
+    - "{{ docker_data_dir }}/prometheus"
+    - "{{ docker_data_dir }}/influxdb2"
+    - "{{ docker_data_dir }}/influxdb2_backup"
+    - "{{ docker_data_dir }}/influxdb2_etc"
+
+- name: "Créer le répertoire de backup avec permissions sécurisées (0700)"
+  ansible.builtin.file:
+    path: "{{ backup_dir }}"
+    state: directory
+    owner: "{{ server_user }}"
+    group: "{{ server_user_group }}"
+    mode: '0700'

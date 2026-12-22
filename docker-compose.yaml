@@ -21,6 +21,7 @@ services:
       - "traefik.http.routers.vaultwarden.entrypoints=https"
       - "traefik.http.routers.vaultwarden.tls=true"
       - "traefik.http.routers.vaultwarden.tls.certresolver=default"
+      - "traefik.http.routers.vaultwarden.middlewares=sec-headers,rate-limit"
       - "traefik.http.services.vaultwarden.loadbalancer.server.port=80"
       - "traefik.docker.network=docker_config_traefik"
       - "traefik.enable=true"
@@ -40,6 +41,7 @@ services:
       - "traefik.http.routers.gotify.entrypoints=https"
       - "traefik.http.routers.gotify.tls=true"
       - "traefik.http.routers.gotify.tls.certresolver=default"
+      - "traefik.http.routers.gotify.middlewares=sec-headers"
       - "traefik.http.services.gotify.loadbalancer.server.port=80"
       - "traefik.enable=true"
     restart: unless-stopped
@@ -65,6 +67,7 @@ services:
       - "traefik.http.routers.transmission.entrypoints=https"
       - "traefik.http.routers.transmission.tls=true"
       - "traefik.http.routers.transmission.tls.certresolver=default"
+      - "traefik.http.routers.transmission.middlewares=rate-limit,sec-headers"
       - "traefik.enable=true"
         #  syncthing:
         #    build: ./syncthing/docker
@@ -92,7 +95,7 @@ services:
       - "traefik.http.routers.nextcloud.tls=true"
       - "traefik.http.routers.nextcloud.tls.certresolver=default"
       - "traefik.http.routers.nextcloud.middlewares=nextcloud-header,nextcloud-dav"
-      - "traefik.http.middlewares.nextcloud-header.headers.customResponseHeaders.X-Robots-Tag=noindex,nofollow"
+      - "traefik.http.middlewares.nextcloud-header.headers.customResponseHeaders.X-Robots-Tag=noindex,nofollow,noarchive"
       - "traefik.http.middlewares.nextcloud-header.headers.customResponseHeaders.X-Frame-Options=SAMEORIGIN"
       - "traefik.http.middlewares.nextcloud-header.headers.stsSeconds=15552000"
       - "traefik.http.middlewares.nextcloud-header.headers.frameDeny=false"
@@ -134,7 +137,7 @@ services:
       - "traefik.http.routers.jellyfin.entrypoints=https"
       - "traefik.http.routers.jellyfin.tls=true"
       - "traefik.http.routers.jellyfin.tls.certresolver=default"
-      - "traefik.http.routers.jellyfin.middlewares=metric-error"
+      - "traefik.http.routers.jellyfin.middlewares=metric-error,sec-headers"
         #- "traefik.http.routers.jelllyfin-metrics.rule=Path(`/metrics`)"
         #- "traefik.http.routers.jelllyfin-metrics.middlewares=metric-error"
       - "traefik.http.middlewares.metric-error.replacepathregex.regex=^/metrics.*"
@@ -149,27 +152,33 @@ services:
     volumes:
       - /home/vincent/downloads:/var/www/html:ro
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     labels:
       - "traefik.http.routers.downloads-http.rule=Host(`${HOST_URL}`) && PathPrefix(`/downloads-${DOWNLOADS_TOKEN}`)"
       - "traefik.http.routers.downloads-http.entrypoints=https"
       - "traefik.http.routers.downloads-http.tls=true"
       - "traefik.http.routers.downloads-http.tls.certresolver=default"
       - "traefik.http.services.download-http.loadbalancer.server.port=8080"
-      - "traefik.http.routers.downloads-http.middlewares=downloads-http-redirect-slash,downloads-http-stripprefix"
+      - "traefik.http.routers.downloads-http.middlewares=downloads-http-redirect-slash,downloads-http-stripprefix,downloads-headers"
       - "traefik.http.middlewares.downloads-http-stripprefix.stripprefix.prefixes=/downloads-${DOWNLOADS_TOKEN}"
       - "traefik.http.middlewares.downloads-http-redirect-slash.redirectregex.regex=^(https://${HOST_URL}/downloads-${DOWNLOADS_TOKEN})$$"
       - "traefik.http.middlewares.downloads-http-redirect-slash.redirectregex.replacement=$${1}/"
+      - "traefik.http.middlewares.downloads-headers.headers.customResponseHeaders.X-Robots-Tag=noindex,nofollow,noarchive"
       - "traefik.enable=true"
     networks:
       - traefik
   homeassistant:
     build: ./tunnel
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     labels:
       - "traefik.http.routers.homeassistant.rule=Host(`homeassistant.${HOST_URL}`)"
       - "traefik.http.routers.homeassistant.entrypoints=https"
       - "traefik.http.routers.homeassistant.tls=true"
       - "traefik.http.routers.homeassistant.tls.certresolver=default"
+      - "traefik.http.routers.homeassistant.middlewares=sec-headers"
       - "traefik.http.services.homeassistant.loadbalancer.server.port=8123"
       - "traefik.http.services.homeassistant.loadBalancer.healthcheck.path=/"
       - "traefik.enable=true"
@@ -192,6 +201,7 @@ services:
       - "traefik.http.routers.grafana.entrypoints=https"
       - "traefik.http.routers.grafana.tls=true"
       - "traefik.http.routers.grafana.tls.certresolver=default"
+      - "traefik.http.routers.grafana.middlewares=sec-headers"
       - "traefik.enable=true"
     networks:
       - traefik
@@ -203,6 +213,8 @@ services:
       - "--storage.tsdb.path=/prometheus"
       - "--storage.tsdb.retention.time=4y"
         #- "--enable-feature=agent"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - /srv/docker_config/prometheus/:/etc/prometheus/
       - /home/vincent/docker/prometheus/:/prometheus/
@@ -215,19 +227,6 @@ services:
     image: registry.gitlab.com/hctrdev/fail2ban-prometheus-exporter
     volumes:
       - /var/run/fail2ban/:/var/run/fail2ban:ro
-    networks:
-      - prometheus
-  node_exporter:
-    image: quay.io/prometheus/node-exporter:latest
-    container_name: node_exporter
-    command:
-      - '--path.rootfs=/host'
-    #  - '--web.listen-address=localhost:9100'
-    #network_mode: host
-    pid: host
-    restart: unless-stopped
-    volumes:
-      - '/:/host:ro,rslave'
     networks:
       - prometheus
   influxdb:
@@ -247,6 +246,7 @@ services:
       - "traefik.http.routers.influxdb.entrypoints=https"
       - "traefik.http.routers.influxdb.tls=true"
       - "traefik.http.routers.influxdb.tls.certresolver=default"
+      - "traefik.http.routers.influxdb.middlewares=sec-headers"
       - "traefik.http.services.influxdb.loadbalancer.server.port=8086"
       - "traefik.enable=true"
     networks:
@@ -267,18 +267,39 @@ services:
         #      - webgateway
         #    ports:
         #      - "127.0.0.1:25:1025"
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    container_name: docker-proxy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - CONTAINERS=1
+      - NETWORKS=1
+      - SERVICES=1
+      - VERSION=1
+      - EVENTS=1
+      - POST=0
+      - DELETE=0
+      - PUT=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - traefik-socket
   traefik:
     image: traefik:3
     #command: --api --docker
+    depends_on:
+      - docker-proxy
     networks:
       - traefik
       - prometheus
+      - traefik-socket
     ports:
       - "443:443"
       - "80:80"
     restart: always
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
       - /srv/docker_config/traefik/cfg/traefik.yml:/traefik.yml
       - /srv/docker_config/traefik/cfg/acme.json:/acme.json
     environment:
@@ -294,8 +315,19 @@ services:
       - "traefik.http.routers.dashboard.tls.domains[0].main=${HOST_URL}"
       - "traefik.http.routers.dashboard.tls.domains[0].sans=*.${HOST_URL}"
       - "traefik.http.routers.dashboard.service=api@internal"
-      - "traefik.http.routers.dashboard.middlewares=auth"
+      - "traefik.http.routers.dashboard.middlewares=auth,sec-headers,rate-limit"
       - "traefik.http.middlewares.auth.basicauth.users=${TRAEFIK_HTPASSWD}"
+      - "traefik.http.middlewares.rate-limit.ratelimit.average=30"
+      - "traefik.http.middlewares.rate-limit.ratelimit.burst=60"
+      - "traefik.http.middlewares.sec-headers.headers.stsSeconds=31536000"
+      - "traefik.http.middlewares.sec-headers.headers.stsIncludeSubdomains=true"
+      - "traefik.http.middlewares.sec-headers.headers.stsPreload=true"
+      - "traefik.http.middlewares.sec-headers.headers.forceSTSHeader=true"
+      - "traefik.http.middlewares.sec-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.sec-headers.headers.browserXssFilter=true"
+      - "traefik.http.middlewares.sec-headers.headers.customResponseHeaders.X-Frame-Options=SAMEORIGIN"
+      - "traefik.http.middlewares.sec-headers.headers.customResponseHeaders.Referrer-Policy=strict-origin-when-cross-origin"
+      - "traefik.http.middlewares.sec-headers.headers.customResponseHeaders.X-Robots-Tag=noindex,nofollow,noarchive"
       - "traefik.enable=true"
       - "traefik.docker.network=docker_config_traefik"
       #- "traefik.http.routers.homeassistant.rule=Host(`homeassistant.${HOST_URL}`)"
@@ -311,3 +343,6 @@ networks:
     driver: bridge
   prometheus:
     driver: bridge
+  traefik-socket:
+    driver: bridge
+    internal: true

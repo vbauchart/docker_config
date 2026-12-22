@@ -1,0 +1,29 @@
+---
+- name: "Installer Fail2ban"
+  ansible.builtin.apt:
+    name: fail2ban
+    state: present
+
+- name: "Créer la configuration locale jail.local"
+  ansible.builtin.copy:
+    dest: /etc/fail2ban/jail.local
+    content: |
+      [DEFAULT]
+      bantime = 1h
+      findtime = 10m
+      maxretry = 5
+
+      [sshd]
+      enabled = true
+      port = ssh,2222
+      mode = aggressive
+    owner: root
+    group: root
+    mode: '0644'
+  notify: "Redémarrer fail2ban"
+
+- name: "S'assurer que le service fail2ban est démarré et activé"
+  ansible.builtin.systemd:
+    name: fail2ban
+    state: started
+    enabled: true

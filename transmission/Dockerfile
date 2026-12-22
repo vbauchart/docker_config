@@ -2,9 +2,11 @@ FROM debian:trixie-slim
 
 RUN apt update && \
     apt install -y transmission-daemon perl && \
-    apt clean
+    apt clean && \
+    rm -rf /var/lib/apt/lists/*
 
-ADD clean_orphans.pl /usr/bin/
+COPY clean_orphans.pl /usr/bin/
+RUN chmod 755 /usr/bin/clean_orphans.pl
 
 RUN groupadd -g 2000 torrent && \
     useradd -u "2000" -g 2000 torrent
