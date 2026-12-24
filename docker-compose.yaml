@@ -89,6 +89,7 @@ services:
       - "traefik.http.routers.prowlarr.tls=true"
       - "traefik.http.routers.prowlarr.tls.certresolver=default"
       - "traefik.http.routers.prowlarr.middlewares=sec-headers"
+      - "traefik.docker.network=docker_config_traefik"
       - "traefik.enable=true"
         #  syncthing:
         #    build: ./syncthing/docker
