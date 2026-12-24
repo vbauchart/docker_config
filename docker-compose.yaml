@@ -168,6 +168,7 @@ services:
       - "traefik.http.routers.jellyfin.tls.certresolver=default"
       - "traefik.http.routers.jellyfin.middlewares=sec-headers"
       - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
+      - "traefik.docker.network=docker_config_traefik"
       - "traefik.enable=true"
     networks:
       - traefik
@@ -259,6 +260,7 @@ services:
       - "traefik.http.routers.grafana.tls=true"
       - "traefik.http.routers.grafana.tls.certresolver=default"
       - "traefik.http.routers.grafana.middlewares=sec-headers"
+      - "traefik.docker.network=docker_config_traefik"
       - "traefik.enable=true"
     networks:
       - traefik
