@@ -223,6 +223,29 @@ services:
       - /home/vincent/docker/hermes:/opt/data
     networks:
       - mcp
+  nextcloud-mcp:
+    image: ghcr.io/cbcoutinho/nextcloud-mcp-server:latest
+    restart: unless-stopped
+    environment:
+      NEXTCLOUD_HOST: "https://cloud.${HOST_URL}"
+      NEXTCLOUD_USERNAME: "${NEXTCLOUD_MCP_USERNAME}"
+      NEXTCLOUD_PASSWORD: "${NEXTCLOUD_MCP_PASSWORD}"
+    networks:
+      - mcp
+  prowlarr-mcp:
+    image: ghcr.io/aplaceforallmystuff/mcp-arr:latest
+    restart: unless-stopped
+    environment:
+      MCP_TRANSPORT: "http"
+      HOST: "0.0.0.0"
+      PORT: "3000"
+      MCP_PATH: "/mcp"
+      PROWLARR_URL: "http://prowlarr:9696"
+      PROWLARR_API_KEY: "${PROWLARR_API_KEY}"
+    depends_on:
+      - prowlarr
+    networks:
+      - mcp
   grafana:
     image: grafana/grafana:latest
     volumes:
