@@ -70,7 +70,8 @@ mcp = FastMCP(
         "4) transmission_stop_torrent([ids]) -> stoppe (met en pause) un ou plusieurs torrents.\n"
         "5) transmission_start_torrent([ids]) -> démarre ou reprend un ou plusieurs torrents.\n"
         "6) transmission_set_location([ids], location, move) -> change l'emplacement vers 'films', 'kids', 'series' ou 'musique'.\n"
-        "7) transmission_add_torrent(torrent, download_dir) -> ajoute et démarre un torrent (fichier .torrent, magnet ou URL)."
+        "7) transmission_add_torrent(torrent, download_dir) -> ajoute et démarre un torrent (fichier .torrent, magnet ou URL).\n"
+        "8) transmission_remove_torrent([ids], delete_data) -> supprime un ou plusieurs torrents (avec suppression des données par défaut)."
     ),
 )
 
@@ -378,6 +379,35 @@ async def transmission_start_torrent(torrent_ids: list[int]) -> dict[str, Any]:
 
     logger.info("Torrents démarrés : %s", ids)
     return {"success": True, "message": f"Torrent(s) {ids} démarré(s) avec succès."}
+
+
+@mcp.tool
+async def transmission_remove_torrent(
+    torrent_ids: list[int],
+    delete_data: bool = True,
+) -> dict[str, Any]:
+    """Supprime un ou plusieurs torrents dans Transmission (avec suppression des données par défaut).
+
+    Args:
+        torrent_ids: Liste des identifiants (IDs) des torrents à supprimer (ex: [1] ou [1, 2]).
+        delete_data: Si True (défaut), supprime également les fichiers téléchargés sur le disque. Si False, conserve les fichiers.
+
+    Returns:
+        Confirmation de la suppression ou message d'erreur.
+    """
+    ids = [torrent_ids] if isinstance(torrent_ids, int) else torrent_ids
+    if not ids:
+        return {"success": False, "error": "Aucun identifiant de torrent spécifié."}
+
+    try:
+        await transmission.call("torrent-remove", {"ids": ids, "delete-local-data": delete_data})
+    except Exception as e:
+        logger.error("Erreur lors de la suppression des torrents %s : %s", ids, e)
+        return {"success": False, "error": f"Échec de la suppression des torrents : {e!s}"}
+
+    action = "et leurs données ont été supprimés" if delete_data else "ont été retirés (données conservées)"
+    logger.info("Torrents supprimés : %s (delete_data=%s)", ids, delete_data)
+    return {"success": True, "message": f"Torrent(s) {ids} {action} avec succès."}
 
 
 @mcp.tool
