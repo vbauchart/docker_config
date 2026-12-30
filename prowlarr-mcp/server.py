@@ -71,7 +71,8 @@ mcp = FastMCP(
         "5) transmission_start_torrent([ids]) -> démarre ou reprend un ou plusieurs torrents.\n"
         "6) transmission_set_location([ids], location, move) -> change l'emplacement vers 'films', 'kids', 'series' ou 'musique'.\n"
         "7) transmission_add_torrent(torrent, download_dir) -> ajoute et démarre un torrent (fichier .torrent, magnet ou URL).\n"
-        "8) transmission_remove_torrent([ids], delete_data) -> supprime un ou plusieurs torrents (avec suppression des données par défaut)."
+        "8) transmission_remove_torrent([ids], delete_data) -> supprime un ou plusieurs torrents (avec suppression des données par défaut).\n"
+        "9) transmission_verify_torrent([ids]) -> vérifie l'intégrité des données locales d'un ou plusieurs torrents."
     ),
 )
 
@@ -337,6 +338,7 @@ async def transmission_list_torrents() -> list[dict[str, Any]] | dict[str, str]:
         "eta",
         "errorString",
         "trackerStats",
+        "recheckProgress",
     ]
 
     try:
@@ -351,7 +353,12 @@ async def transmission_list_torrents() -> list[dict[str, Any]] | dict[str, str]:
     for t in torrents:
         status_code = t.get("status", 0)
         status_label = TRANSMISSION_STATUS_MAP.get(status_code, f"Inconnu ({status_code})")
-        percent = round(t.get("percentDone", 0.0) * 100, 1)
+        if status_code == 2:
+            recheck = round(t.get("recheckProgress", 0.0) * 100, 1)
+            percent_str = f"{recheck}% (vérification)"
+        else:
+            percent = round(t.get("percentDone", 0.0) * 100, 1)
+            percent_str = f"{percent}%"
 
         base_error = t.get("errorString") or None
         tracker_error = extract_tracker_error(t.get("trackerStats", []))
@@ -368,7 +375,7 @@ async def transmission_list_torrents() -> list[dict[str, Any]] | dict[str, str]:
             "id": t["id"],
             "name": t.get("name", "Sans nom"),
             "status": status_label,
-            "percent_done": f"{percent}%",
+            "percent_done": percent_str,
             "size": format_size(t.get("totalSize")),
             "download_rate": format_speed(t.get("rateDownload")),
             "upload_rate": format_speed(t.get("rateUpload")),
@@ -457,6 +464,30 @@ async def transmission_remove_torrent(
     action = "et leurs données ont été supprimés" if delete_data else "ont été retirés (données conservées)"
     logger.info("Torrents supprimés : %s (delete_data=%s)", ids, delete_data)
     return {"success": True, "message": f"Torrent(s) {ids} {action} avec succès."}
+
+
+@mcp.tool
+async def transmission_verify_torrent(torrent_ids: list[int]) -> dict[str, Any]:
+    """Déclenche la vérification de l'intégrité des fichiers locaux (Verify Local Data) pour un ou plusieurs torrents.
+
+    Args:
+        torrent_ids: Liste des identifiants (IDs) des torrents à vérifier (ex: [1] ou [1, 2]).
+
+    Returns:
+        Confirmation du lancement de la vérification ou message d'erreur.
+    """
+    ids = [torrent_ids] if isinstance(torrent_ids, int) else torrent_ids
+    if not ids:
+        return {"success": False, "error": "Aucun identifiant de torrent spécifié."}
+
+    try:
+        await transmission.call("torrent-verify", {"ids": ids})
+    except Exception as e:
+        logger.error("Erreur lors du lancement de la vérification des torrents %s : %s", ids, e)
+        return {"success": False, "error": f"Échec du lancement de la vérification : {e!s}"}
+
+    logger.info("Vérification locale lancée pour les torrents : %s", ids)
+    return {"success": True, "message": f"Vérification de l'intégrité locale lancée pour le(s) torrent(s) {ids}."}
 
 
 @mcp.tool
