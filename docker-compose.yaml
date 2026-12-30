@@ -57,6 +57,7 @@ services:
       TRANSMISSION_PASSWORD:
     networks:
       - traefik
+      - mcp
     volumes:
       - /home/vincent/downloads:/var/lib/transmission-daemon/downloads
       - /home/vincent/docker/transmission/cfg/:/etc/transmission-daemon/
@@ -68,6 +69,7 @@ services:
       - "traefik.http.routers.transmission.tls=true"
       - "traefik.http.routers.transmission.tls.certresolver=default"
       - "traefik.http.routers.transmission.middlewares=rate-limit,sec-headers"
+      - "traefik.docker.network=docker_config_traefik"
       - "traefik.enable=true"
 
   prowlarr:
@@ -240,8 +242,12 @@ services:
     environment:
       PROWLARR_URL: "http://prowlarr:9696"
       PROWLARR_API_KEY: "${PROWLARR_API_KEY}"
+      TRANSMISSION_URL: "http://transmission:9091/transmission/rpc"
+      TRANSMISSION_USER: "transmission"
+      TRANSMISSION_PASSWORD: "${TRANSMISSION_PASSWORD}"
     depends_on:
       - prowlarr
+      - transmission
     networks:
       - mcp
   grafana:
