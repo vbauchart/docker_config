@@ -174,6 +174,43 @@ def resolve_download_dir(category: str) -> str:
     return f"{TRANSMISSION_DOWNLOAD_DIR}/{folder}"
 
 
+def extract_tracker_error(tracker_stats: list[dict[str, Any]]) -> str | None:
+    """Détecte si les trackers d'un torrent sont injoignables et retourne un message explicatif."""
+    if not tracker_stats:
+        return None
+
+    tracker_errors: list[str] = []
+    any_succeeded = False
+
+    for tr in tracker_stats:
+        has_announced = tr.get("hasAnnounced", tr.get("has_announced", False))
+        if not has_announced:
+            continue
+
+        succeeded = tr.get("lastAnnounceSucceeded", tr.get("last_announce_succeeded", False))
+        timed_out = tr.get("lastAnnounceTimedOut", tr.get("last_announce_timed_out", False))
+        result = str(tr.get("lastAnnounceResult", tr.get("last_announce_result", ""))).strip()
+        host = tr.get("host", "")
+
+        if succeeded and (not result or result.lower() == "success"):
+            any_succeeded = True
+            continue
+
+        if timed_out:
+            tracker_errors.append(f"Délai d'attente dépassé ({host})" if host else "Délai d'attente dépassé")
+        elif not succeeded or (result and result.lower() != "success"):
+            if result:
+                tracker_errors.append(f"{result} ({host})" if host else result)
+            else:
+                tracker_errors.append(f"Injoignable ({host})" if host else "Injoignable")
+
+    # Si aucun tracker n'a pu être joint avec succès et qu'au moins une tentative a échoué
+    if not any_succeeded and tracker_errors:
+        return f"Tracker injoignable : {tracker_errors[0]}"
+
+    return None
+
+
 # ==============================================================================
 # Outils Prowlarr
 # ==============================================================================
@@ -299,6 +336,7 @@ async def transmission_list_torrents() -> list[dict[str, Any]] | dict[str, str]:
         "downloadDir",
         "eta",
         "errorString",
+        "trackerStats",
     ]
 
     try:
@@ -315,6 +353,17 @@ async def transmission_list_torrents() -> list[dict[str, Any]] | dict[str, str]:
         status_label = TRANSMISSION_STATUS_MAP.get(status_code, f"Inconnu ({status_code})")
         percent = round(t.get("percentDone", 0.0) * 100, 1)
 
+        base_error = t.get("errorString") or None
+        tracker_error = extract_tracker_error(t.get("trackerStats", []))
+
+        if base_error and tracker_error:
+            if tracker_error.lower() in base_error.lower() or base_error.lower() in tracker_error.lower():
+                final_error = base_error
+            else:
+                final_error = f"{base_error} | {tracker_error}"
+        else:
+            final_error = base_error or tracker_error
+
         results.append({
             "id": t["id"],
             "name": t.get("name", "Sans nom"),
@@ -326,7 +375,7 @@ async def transmission_list_torrents() -> list[dict[str, Any]] | dict[str, str]:
             "upload_ratio": round(t.get("uploadRatio", 0.0), 2),
             "download_dir": t.get("downloadDir", ""),
             "eta": format_eta(t.get("eta")),
-            "error": t.get("errorString") or None,
+            "error": final_error,
         })
 
     logger.info("Transmission : %d torrents récupérés", len(results))
